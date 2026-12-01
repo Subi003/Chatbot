@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react'
 import axios from 'axios'
 import { FaUserCircle } from 'react-icons/fa'
 
+const API_BASE_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:4002' : '')
 
 function Bot() {
   const [messages, setMessages] = useState([])
@@ -13,7 +15,7 @@ function Bot() {
     if (!input.trim()) return;
     setLoading(true);
     try {
-      const res = await axios.post("http://localhost:4002/bot/v1/message", {
+      const res = await axios.post(`${API_BASE_URL}/bot/v1/message`, {
         text: input
       })
 
@@ -21,13 +23,18 @@ function Bot() {
         setMessages(prev => [
           ...prev,
           { text: input, sender: 'user' },
-          { text: res.data.botMessage || res.data.botMessage, sender: 'bot' }
+          { text: res.data.botMessage || 'The bot did not return a response.', sender: 'bot' }
         ])
 
         setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50)
       }
     } catch (error) {
       console.error("Error sending message:", error);
+      setMessages(prev => [
+        ...prev,
+        { text: input, sender: 'user' },
+        { text: 'Unable to reach the chatbot. Please try again later.', sender: 'bot' }
+      ])
     } finally {
       setInput("")
       setLoading(false)
@@ -61,7 +68,7 @@ function Bot() {
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`px-4 py-2 rounded-xl max-w-[75%] ${
+                  className={`px-4 py-2 rounded-xl max-w-[75%] whitespace-pre-wrap break-words ${
                     msg.sender === "user"
                       ? "bg-blue-600 text-white self-end"
                       : "bg-gray-800 text-gray-100 self-start"
