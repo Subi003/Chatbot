@@ -1,15 +1,13 @@
-1st - npm init // using terminal
-desc. chatbot app
-keyword chatbot application
+# Chatbot backend
 
-create file index.js
+## Setup
 
-npm install express
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` and set `MONGO_URI` to your MongoDB connection string. Never commit `.env` or paste credentials into source files.
+3. Start the development server with `npm run dev`, or use `npm start` for the regular start command.
 
-npm install express mongoose nodemon dotenv
+The API listens on `PORT` (default `3000`). The chat endpoint is `POST /bot/v1/message` and expects JSON such as `{"text":"hello"}`.
 
-create .env file
+## Security note
 
-mongodb+srv://sudhanshbhardwaj03_db_user:T3XKT3VmUCgRqXij@cluster0.33d8ibh.mongodb.net/
-
-Talvind CSS : Vite
+If a MongoDB URI has ever been committed to Git, rotate its database password and update the deployment environment variable. Removing a secret from the latest file does not erase it from Git history.
